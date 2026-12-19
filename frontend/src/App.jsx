@@ -14,8 +14,12 @@ const hasStoredSession = () => {
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(hasStoredSession);
-  const [portal, setPortal] = useState("admin");
-  const [showLoginForm, setShowLoginForm] = useState(false);
+  const [portal] = useState(() =>
+    typeof window !== "undefined" &&
+    window.location.pathname.replace(/\/+$/, "") === "/admin"
+      ? "admin"
+      : "user"
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [backendReady, setBackendReady] = useState(false);
@@ -113,6 +117,7 @@ function App() {
 
   // Explicit Logout
   const handleLogout = () => {
+    const logoutPath = portal === "admin" ? "/admin" : "/";
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
@@ -124,8 +129,8 @@ function App() {
     });
 
     setMessage("");
-    if (typeof window !== "undefined" && window.location.pathname !== "/") {
-      window.history.replaceState(null, "", "/");
+    if (typeof window !== "undefined" && window.location.pathname !== logoutPath) {
+      window.history.replaceState(null, "", logoutPath);
     }
   };
 
@@ -170,42 +175,12 @@ function App() {
               Welcome back
             </h2>
 
-            {!showLoginForm ? (
-              <div className="mt-6 space-y-2" aria-label="Choose portal">
-                {[
-                { id: "admin", title: "Admin Portal", detail: "Manage operator accounts and monitoring access" },
-                { id: "user", title: "User Portal", detail: "View railway monitoring and device information" },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => { setPortal(option.id); setMessage(""); setShowLoginForm(true); }}
-                    className="group flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left text-slate-700 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-100"
-                  >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-indigo-100 group-hover:text-indigo-700">
-                      {option.id === "admin" ? (
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3 4.5 6v5.2c0 4.6 3.1 8.4 7.5 9.8 4.4-1.4 7.5-5.2 7.5-9.8V6L12 3Z"/><path strokeLinecap="round" strokeLinejoin="round" d="m9 12 2 2 4-4"/></svg>
-                      ) : (
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="3.5"/><path strokeLinecap="round" strokeLinejoin="round" d="M5 20c.5-3.3 3.2-5.5 7-5.5s6.5 2.2 7 5.5"/></svg>
-                      )}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold text-slate-900">{option.title}</span>
-                      <span className="mt-1 block text-xs leading-5 text-slate-500">{option.detail}</span>
-                    </span>
-                    <span aria-hidden="true" className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition group-hover:border-indigo-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">→</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2.5">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-800">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-indigo-700 shadow-sm">{portal === "admin" ? "A" : "U"}</span>
-                  {portal === "admin" ? "Admin Portal" : "User Portal"}
-                </span>
-                <button type="button" onClick={() => { setShowLoginForm(false); setMessage(""); }} className="text-xs font-semibold text-indigo-700 hover:text-indigo-900">Change portal</button>
-              </div>
-            )}
+            <div className="mt-5 flex items-center rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2.5">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-800">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-indigo-700 shadow-sm">{portal === "admin" ? "A" : "U"}</span>
+                {portal === "admin" ? "Admin Portal" : "User Portal"}
+              </span>
+            </div>
 
             {/* Status / Error Message */}
             {message && (
@@ -217,7 +192,7 @@ function App() {
             )}
 
             {/* Form */}
-            {showLoginForm && <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Email Address
@@ -269,7 +244,7 @@ function App() {
               >
                 {loading ? "Signing in..." : `Sign in to ${portal === "admin" ? "Admin" : "User"} Portal`}
               </button>
-            </form>}
+            </form>
 
             <p className="mt-6 text-center text-xs leading-5 text-slate-500">Need access? Ask your administrator to create an account for you.</p>
           </div>
