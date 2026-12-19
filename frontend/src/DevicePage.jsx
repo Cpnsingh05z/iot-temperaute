@@ -6,7 +6,6 @@ import MaintenanceManagement from "./components/MaintenanceManagement";
 import CalibrationReportSection from "./components/CalibrationReportSection";
 import WarningAlarmSection from "./components/WarningAlarmSection";
 import AccountTools from "./components/AccountTools";
-import HahwImportDialog from "./components/HahwImportDialog";
 import { getAuthHeaders } from "./utils/authHeaders";
 import sidebarTrainImg from "./assets/sidebar-train.jpg";
 import {
@@ -147,7 +146,6 @@ function DevicePage({ onLogout }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDeviceMenu, setOpenDeviceMenu] = useState(null);
   const [editingDevice, setEditingDevice] = useState(null);
-  const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   useEffect(() => {
     if (openDeviceMenu === null) return undefined;
@@ -233,7 +231,8 @@ function DevicePage({ onLogout }) {
 
   // Keep the open device list in sync with imports made outside this browser (for example, Thunder Client).
   useEffect(() => {
-    if (!selectedDevice || activeSection !== "devices") return undefined;
+    const selectedDeviceName = selectedDevice?.name;
+    if (!selectedDeviceName || activeSection !== "devices") return undefined;
 
     const refreshVisibleDevice = () => {
       if (document.visibilityState === "visible") {
@@ -1004,7 +1003,6 @@ function DevicePage({ onLogout }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {isAdmin && activeSection === "devices" && <button type="button" onClick={() => setImportDialogOpen(true)} className="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:px-4 sm:text-sm">Import JSON</button>}
             <AccountTools user={currentUser} />
             <div className="hidden items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 sm:flex">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
@@ -2464,11 +2462,6 @@ function DevicePage({ onLogout }) {
 
         </section>
       </main>
-      <HahwImportDialog
-        open={importDialogOpen}
-        onClose={() => setImportDialogOpen(false)}
-        onImported={() => setRefreshKey((current) => current + 1)}
-      />
       {isAdmin && editingDevice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditingDevice(null); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="warning-rules-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-7">
