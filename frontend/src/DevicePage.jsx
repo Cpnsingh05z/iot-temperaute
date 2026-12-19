@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import AxleTemperatureProfile from "./components/AxleTemperatureProfile";
 import VehicleBreakdownList from "./components/VehicleBreakdownList";
 import MaintenanceManagement from "./components/MaintenanceManagement";
@@ -7,6 +7,7 @@ import CalibrationReportSection from "./components/CalibrationReportSection";
 import WarningAlarmSection from "./components/WarningAlarmSection";
 import AccountTools from "./components/AccountTools";
 import { getAuthHeaders } from "./utils/authHeaders";
+import { API_BASE_URL } from "./utils/apiBase";
 import sidebarTrainImg from "./assets/sidebar-train.jpg";
 import {
   getTrainWarningSeverity,
@@ -28,7 +29,7 @@ import {
   parseRouteFromPathname,
 } from "./utils/navigationRoutes";
 
-const API_URL = "https://iot-temperaute.onrender.com/api/hahw";
+const API_URL = `${API_BASE_URL}/api/hahw`;
 const ROWS_PER_PAGE = 10;
 const TRAINS_PER_PAGE = 10;
 
@@ -105,6 +106,8 @@ const getInitialRouteSnapshot = () => {
 
 function DevicePage({ onLogout }) {
   const devices = DEVICES_LIST;
+  const deviceFetchIdRef = useRef(0);
+  const deviceFetchInFlightRef = useRef(false);
   const [initialRoute] = useState(getInitialRouteSnapshot);
 
   // States
@@ -173,12 +176,16 @@ function DevicePage({ onLogout }) {
 
   // Fetch train records when device is selected
   useEffect(() => {
+    const requestId = ++deviceFetchIdRef.current;
+
     if (!selectedDevice) {
+      deviceFetchInFlightRef.current = false;
       return;
     }
 
     const controller = new AbortController();
     let isActive = true;
+    deviceFetchInFlightRef.current = true;
 
     const fetchDeviceRecords = async () => {
       try {
@@ -215,7 +222,8 @@ function DevicePage({ onLogout }) {
         if (err.name === "AbortError" || !isActive) return;
         setError(err.message || "Something went wrong");
       } finally {
-        if (isActive) {
+        if (isActive && deviceFetchIdRef.current === requestId) {
+          deviceFetchInFlightRef.current = false;
           setLoading(false);
         }
       }
@@ -235,11 +243,14 @@ function DevicePage({ onLogout }) {
     if (!selectedDeviceName || activeSection !== "devices") return undefined;
 
     const refreshVisibleDevice = () => {
-      if (document.visibilityState === "visible") {
+      if (
+        document.visibilityState === "visible" &&
+        !deviceFetchInFlightRef.current
+      ) {
         setRefreshKey((current) => current + 1);
       }
     };
-    const intervalId = window.setInterval(refreshVisibleDevice, 5000);
+    const intervalId = window.setInterval(refreshVisibleDevice, 30000);
     window.addEventListener("focus", refreshVisibleDevice);
     document.addEventListener("visibilitychange", refreshVisibleDevice);
 

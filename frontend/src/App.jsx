@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import DevicePage from "./DevicePage";
 import railwayLoginImg from "./assets/railway-login.jpg";
+import { API_BASE_URL } from "./utils/apiBase";
 
 const hasStoredSession = () => {
   try {
@@ -17,6 +18,7 @@ function App() {
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [backendReady, setBackendReady] = useState(false);
   const [message, setMessage] = useState("");
 
   const [form, setForm] = useState({
@@ -34,6 +36,33 @@ function App() {
 
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  // Wake Render's free backend while the user is on the login screen.
+  useEffect(() => {
+    let active = true;
+    let retryTimer;
+
+    const checkBackend = async () => {
+      try {
+        const response = await axios.get(`${API_BASE_URL}/api/test`, {
+          timeout: 90000,
+        });
+        if (!response.data?.success) throw new Error("Backend is not ready");
+        if (active) setBackendReady(true);
+      } catch {
+        if (active) {
+          setBackendReady(false);
+          retryTimer = window.setTimeout(checkBackend, 3000);
+        }
+      }
+    };
+
+    checkBackend();
+    return () => {
+      active = false;
+      window.clearTimeout(retryTimer);
+    };
   }, []);
 
   // Handle input changes
@@ -55,7 +84,7 @@ function App() {
       setLoading(true);
 
       const response = await axios.post(
-        "https://iot-temperaute.onrender.com/api/auth/login",
+        `${API_BASE_URL}/api/auth/login`,
         { email: form.email.trim(), password: form.password }
       );
 
@@ -126,9 +155,9 @@ function App() {
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              System Online
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${backendReady ? "border-emerald-200/70 bg-emerald-50 text-emerald-700" : "border-amber-200/70 bg-amber-50 text-amber-700"}`}>
+              <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${backendReady ? "bg-emerald-500" : "bg-amber-500"}`} />
+              {backendReady ? "System Online" : "Connecting to server..."}
             </span>
           </div>
 

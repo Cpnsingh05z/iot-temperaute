@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { getCacheEntry, setCacheEntry } from "../utils/hahwCache";
 import { getAuthHeaders } from "../utils/authHeaders";
+import { API_BASE_URL } from "../utils/apiBase";
 
-const API_BASE = "https://iot-temperaute.onrender.com/api/calibration";
+const API_BASE = `${API_BASE_URL}/api/calibration`;
 const CALIBRATION_CACHE_KEY = "hahw:calibration:reports";
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 

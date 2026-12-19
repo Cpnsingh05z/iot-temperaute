@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { getAuthHeaders } from "../utils/authHeaders";
+import { API_BASE_URL } from "../utils/apiBase";
 
-const AUTH_URL = "https://iot-temperaute.onrender.com/api/auth";
+const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
 export default function AccountTools({ user }) {
   const [open, setOpen] = useState(false);
