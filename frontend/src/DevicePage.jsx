@@ -28,7 +28,7 @@ import {
   parseRouteFromPathname,
 } from "./utils/navigationRoutes";
 
-const API_URL = "http://localhost:5000/api/hahw";
+const API_URL = "https://iot-temperaute.onrender.com/api/hahw";
 const ROWS_PER_PAGE = 10;
 const TRAINS_PER_PAGE = 10;
 

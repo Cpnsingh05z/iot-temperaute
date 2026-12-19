@@ -55,7 +55,7 @@ function App() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        "https://iot-temperaute.onrender.com/api/auth/login",
         { email: form.email.trim(), password: form.password }
       );
 

@@ -14,7 +14,7 @@ import {
 } from "../utils/warningAlarmUtils";
 import { getAuthHeaders } from "../utils/authHeaders";
 
-const API_URL = "http://localhost:5000/api/hahw";
+const API_URL = "https://iot-temperaute.onrender.com/api/hahw";
 const DEVICE_OPTIONS = ["KNT", "AMRO"];
 
 function TrainCardIcon() {

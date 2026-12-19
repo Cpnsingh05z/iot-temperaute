@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { getAuthHeaders } from "../utils/authHeaders";
 
-const API_URL = "http://localhost:5000/api/maintenance";
+const API_URL = "https://iot-temperaute.onrender.com/api/maintenance";
 
 const DEFAULT_SITE_LOCATIONS = {
   KNT: "DN, 432B/3E, KNT",
