@@ -140,14 +140,14 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#eef2ff_0%,_#f8fafc_42%,_#f1f5f9_100%)] p-3 sm:p-6">
-      <div className="grid min-h-[640px] w-full max-w-3xl overflow-hidden rounded-[28px] border border-white bg-white shadow-[0_28px_80px_-28px_rgba(15,23,42,0.28)] lg:max-w-6xl lg:grid-cols-2">
+    <div className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_#eef2ff_0%,_#f8fafc_42%,_#f1f5f9_100%)] p-3 sm:p-6 lg:h-dvh lg:min-h-0 lg:overflow-hidden lg:p-0">
+      <div className="grid min-h-[640px] w-full max-w-3xl overflow-hidden rounded-[28px] border border-white bg-white shadow-[0_28px_80px_-28px_rgba(15,23,42,0.28)] lg:h-full lg:min-h-0 lg:max-w-6xl lg:grid-cols-2">
         {/* Left Form Section */}
-        <div className="flex flex-col justify-between px-5 py-6 sm:px-10 sm:py-8 lg:px-12 lg:py-10">
+        <div className="relative flex min-h-0 flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#ffffff_0%,#fbfcff_55%,#eef2ff_100%)] px-5 py-6 sm:px-10 sm:py-8 lg:px-12 lg:py-5">
           {/* Brand Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white shadow-md shadow-indigo-600/30">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-700 text-base font-extrabold text-white shadow-lg shadow-indigo-600/30 ring-4 ring-indigo-50">
                 H
               </div>
               <div>
@@ -167,15 +167,18 @@ function App() {
           </div>
 
           {/* Auth Card Body */}
-          <div className="my-7 mx-auto w-full max-w-md">
+          <div className="my-7 mx-auto w-full max-w-md lg:my-3">
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-700">
               <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" /> Secure access
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome back
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              Welcome back<span className="text-indigo-600">.</span>
             </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Sign in to securely access railway monitoring.
+            </p>
 
-            <div className="mt-5 flex items-center rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2.5">
+            <div className="mt-6 flex items-center rounded-2xl border border-indigo-100 bg-white/80 px-3.5 py-3 shadow-sm shadow-indigo-950/5">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-800">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-indigo-700 shadow-sm">{portal === "admin" ? "A" : "U"}</span>
                 {portal === "admin" ? "Admin Portal" : "User Portal"}
@@ -192,7 +195,7 @@ function App() {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Email Address
@@ -206,7 +209,7 @@ function App() {
                   onChange={handleChange}
                   placeholder="name@company.com"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-900 shadow-sm shadow-slate-900/[0.02] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
 
@@ -224,7 +227,7 @@ function App() {
                     onChange={handleChange}
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-16 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-16 text-sm text-slate-900 shadow-sm shadow-slate-900/[0.02] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                   />
 
                   <button
@@ -240,24 +243,22 @@ function App() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300"
+                className="mt-1 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition duration-200 hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700 hover:shadow-xl disabled:translate-y-0 disabled:cursor-not-allowed disabled:from-indigo-300 disabled:to-violet-300"
               >
                 {loading ? "Signing in..." : `Sign in to ${portal === "admin" ? "Admin" : "User"} Portal`}
               </button>
             </form>
 
-            <p className="mt-6 text-center text-xs leading-5 text-slate-500">Need access? Ask your administrator to create an account for you.</p>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400">
-            <span>Carril Solutions Pvt. Ltd.</span>
-            <span>Persistent session until logout</span>
+          <div className="border-t border-indigo-100/80 pt-4 text-xs text-slate-500">
+            <span className="font-bold tracking-wide text-slate-700">Carril Solutions Pvt. Ltd.</span>
           </div>
         </div>
 
         {/* Right Railway Hero Section */}
-        <div className="relative hidden min-h-[640px] bg-slate-950 lg:block">
+        <div className="relative hidden min-h-[640px] bg-slate-950 lg:min-h-0 lg:block">
           <img
             src={railwayLoginImg}
             alt="Modern passenger train on railway tracks"
